@@ -268,6 +268,14 @@ async def client(
 # Use when the test itself needs async operations (await).
 # For example, directly querying an async database using SQLAlchemy.
 
+
+# Fixtures in conftest.py:
+# Pytest discovers and provides them automatically.
+# No import required.
+
+# Normal helper functions in conftest.py:
+# Import them explicitly when needed.
+
 async def create_test_user(
     client: AsyncClient,
     username: str = "testuser",
