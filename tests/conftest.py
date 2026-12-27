@@ -169,6 +169,97 @@ async def client(
 #     v
 # pytest ends
 
+# Test starts
+#     |
+#     v
+# client fixture starts
+#     |
+#     | Receives db_session from db_session fixture
+#     | Receives mocked_aws from mocked_aws fixture
+#     |
+#     v
+# Define override_get_db()
+#     |
+#     | This returns the test database session
+#     |
+#     v
+# app.dependency_overrides[get_db] = override_get_db
+#     |
+#     | Replace the original get_db dependency
+#     | with the test version
+#     |
+#     v
+# Create AsyncClient
+#     |
+#     | ASGITransport(app=app)
+#     | Connects HTTPX directly to FastAPI
+#     | No Uvicorn server required
+#     |
+#     v
+# yield ac
+#     |
+#     | Give HTTPX client to the test
+#     |
+#     v
+# Test executes
+#     |
+#     | await client.post("/api/users", json={...})
+#     |
+#     v
+# HTTPX creates an HTTP request
+#     |
+#     v
+# ASGITransport receives the request
+#     |
+#     | Passes it directly to the FastAPI ASGI application
+#     |
+#     v
+# FastAPI processes the request
+#     |
+#     | Finds the matching route
+#     | Validates request data
+#     | Resolves dependencies
+#     |
+#     v
+# Depends(get_db)
+#     |
+#     | FastAPI checks dependency_overrides
+#     |
+#     v
+# override_get_db() executes
+#     |
+#     | Yields the test db_session
+#     |
+#     v
+# API endpoint executes
+#     |
+#     | Uses test database session
+#     | Performs database operations
+#     |
+#     v
+# FastAPI creates response
+#     |
+#     v
+# ASGITransport returns response to HTTPX
+#     |
+#     v
+# Test receives response
+#     |
+#     | response.status_code
+#     | response.json()
+#     |
+#     v
+# Test finishes
+#     |
+#     v
+# client fixture resumes after yield
+#     |
+#     | AsyncClient closes
+#     | dependency_overrides.clear()
+#     |
+#     v
+# client fixture ends
+
 async def create_test_user(
     client: AsyncClient,
     username: str = "testuser",
