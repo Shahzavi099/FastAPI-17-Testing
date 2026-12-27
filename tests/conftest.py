@@ -260,6 +260,14 @@ async def client(
 #     v
 # client fixture ends
 
+# TestClient:
+# Use when the test only needs to send API requests and check responses.
+# It can test both sync and async FastAPI endpoints.
+
+# AsyncClient + ASGITransport:
+# Use when the test itself needs async operations (await).
+# For example, directly querying an async database using SQLAlchemy.
+
 async def create_test_user(
     client: AsyncClient,
     username: str = "testuser",
