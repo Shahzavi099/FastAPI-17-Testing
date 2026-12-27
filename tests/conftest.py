@@ -106,6 +106,71 @@ async def client(
 
     app.dependency_overrides.clear()
 
+pytest starts
+    |
+    v
+setup_database()
+    |
+    | Create tables
+    |
+    v
+    yield  <---------------------- PAUSED
+    |
+    |
+    v
+db_session()  [Test 1]
+    |
+    | Create connection
+    | Start transaction
+    | Create session
+    |
+    v
+    yield session
+    |
+    v
+Test 1 executes
+    |
+    v
+db_session resumes
+    |
+    | Close session
+    | Rollback transaction
+    | Close connection
+    |
+    v
+db_session ends
+    |
+    |
+    v
+db_session()  [Test 2]
+    |
+    v
+Test 2 executes
+    |
+    v
+db_session cleanup
+    |
+    v
+db_session()  [Test 3]
+    |
+    v
+Test 3 executes
+    |
+    v
+db_session cleanup
+    |
+    v
+All tests finished
+    |
+    v
+setup_database resumes
+    |
+    | Drop tables
+    | Dispose engine
+    |
+    v
+pytest ends
+
 
 async def create_test_user(
     client: AsyncClient,
